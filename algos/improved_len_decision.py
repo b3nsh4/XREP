@@ -16,5 +16,5 @@ def glolbal_len_decision(string):
 '''
 in essence escaping after shorting is better to avoid edge cases like below
    for abc/123
-   will give -> abc\.{4} instead of abc.{4}   
+   will give -> abc\\.{4} instead of abc.{4}   
 '''

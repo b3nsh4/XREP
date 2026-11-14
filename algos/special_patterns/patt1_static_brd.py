@@ -33,6 +33,7 @@ def patt1_static_str(
         cooked_string,
         LINE_NUM,
         pre_has_space,
+        pre_boundary="",
 ):
 	global pyre_1_result,NonGreedyStatus
 	NonGreedyStatus = GreedyStatus
@@ -66,7 +67,7 @@ def patt1_static_str(
 			res = f"re.findall(\"{quantifier}{pre1}{pre2}{p_space}({cooked_string}).*{post1}.*{post2}\",TXT)"
 			return res
 		elif pyre==False:
-			return f"sed -E -n '{LINE_NUM}s/.*"+pre1+pre2+"("+p_space+(cooked_string)+").*"+post1+".*"+post2+"/\\1/p'"
+			return f"sed -E -n '{LINE_NUM}s/.*"+pre1+pre2+p_space+"("+cooked_string+").*"+post1+".*"+post2+"/\\1/p'"
 		
 	elif len(lhs)==0 and len(rhs)!=0:
 		post_res = rhs_static_str(rhs)
@@ -77,6 +78,9 @@ def patt1_static_str(
 				init_with = ".*?"
 			else:
 				init_with = ".*"
+		elif pre_boundary.split():
+			# no space before the target: it's glued to the previous word, use that word as the anchor
+			init_with = ".*"+glolbal_len_decision(pre_boundary.split()[-1])
 		else:
 			init_with = "^"
 		
@@ -86,7 +90,7 @@ def patt1_static_str(
 			post2=post2+".*"
 		
 		if pyre==True:
-			res = f"re.findall(\"{init_with}{p_space}{(cooked_string)}.*{post1}{post2}\",TXT)"
+			res = f"re.findall(\"{init_with}{p_space}({cooked_string}).*{post1}{post2}\",TXT)"
 			return res
 		elif pyre==False:
 			return f"sed -E -n '{LINE_NUM}s/{init_with}{p_space}({cooked_string}).*{post1+post2}/\\1/p'"

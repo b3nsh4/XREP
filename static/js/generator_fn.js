@@ -13,7 +13,7 @@ function generator() {
     let pre_space="";
     let post_space="";
     // below cond if target-1 is " " 
-    if (entire_line[0].charAt(start_target_at-1) === " ")
+    if (entire_line[lineNo-1].charAt(start_target_at-1) === " ")
     {
         pre_space = true;
     } 
@@ -21,7 +21,7 @@ function generator() {
         pre_space = false;
     }
     // below cond if target+1 is " " 
-    if (entire_line[0].charAt(end_target_at+1) === " ")
+    if (entire_line[lineNo-1].charAt(end_target_at+1) === " ")
     {
         post_space = true;
     } 

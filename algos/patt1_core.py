@@ -64,21 +64,19 @@ def pat_1_ready(
 
   global NonGreedyStatus
   NonGreedyStatus = GreedyStatus
-  h1 = "["
-  h2 = "]?"
   no_h1 = ""
   no_h2= ""
   global pyre_1_result
   
+  # a side that varies can't be predicted, so its boundary words are dropped
   if lhss==True:
-    bd1 = cute_cut(h1,h2,splitted_pre)
-  elif lhss==False:
+    bd1 = ".*"
+  else:
     bd1 = cute_cut(no_h1,no_h2,splitted_pre)
-  
-  
+
   if rhss==True:
-    bd2 = cute_cut(h1,h2,splitted_post)#put escape_me(fo....) here
-  elif rhss==False:
+    bd2 = "" # the template already ends in .*
+  else:
     bd2 = cute_cut(no_h1,no_h2,splitted_post)
   
   #checks if user needs POSIX or Pyre
@@ -101,5 +99,5 @@ def pat_1_ready(
 # - if splitted_stuff len eq 1, then we take 0th element since it is nearest to target
 # i.e bd(target)
 
-#For pattern-1, there is 2 pre1s and 2 pre2s - reason is above. therefore, if one select for
-#LHS , it should be [pre-1]?.*pre2(cooked_string)[post-1]?.*post2
+#For pattern-1, there is 2 pre1s and 2 pre2s - reason is above. If LHS (or RHS) vary is
+#checked, that side is replaced by .* since its words cannot be predicted.

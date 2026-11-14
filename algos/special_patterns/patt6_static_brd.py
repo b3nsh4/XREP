@@ -36,10 +36,10 @@ def patt6_static_brd(
             final_post = glolbal_decision_6(postb.split()[0])
         except IndexError:
             if pyre==True:
-                res = f"re.findall(\"{quantifier}{pre_str}([^ ]+)$/\",TXT)"
+                res = f"re.findall(\"{quantifier}{pre_str}{pre_spc}([^ ]+)$\",TXT)"
                 return res
             elif pyre==False:
-                return f"sed -E -n '{LINE_NUM}s/.*{pre_str}([^ ]+)$/\\1/p'"
+                return f"sed -E -n '{LINE_NUM}s/.*{pre_str}{pre_spc}([^ ]+)$/\\1/p'"
 
         if len(final_post)!=0:
             if pyre==True:

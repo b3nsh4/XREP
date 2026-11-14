@@ -34,40 +34,34 @@ def pattern_6_beta(grep,
     if lhs==True and rhs==True:
         return "non_useful_pattern"
 
-    if lhs==True:
-        lhs_1 = "["
-        lhs_2 = "]?"
-    else:
-        lhs_1 = ""
-        lhs_2 = ""
-    if rhs==True:
-        rhs_1 = "["
-        rhs_2 = "]?"
-    else:
-        rhs_1 = ""
-        rhs_2 = ""
+    # capture rule (see notes below): no RHS to stop at -> [^ ]+, otherwise .+
+    capture = "[^ ]+" if rhs else ".+"
 
     if len(res)>=1:
-        pre_res = escape_me(res[-1])
+        # a varying side is left out; the leading .* / trailing .* covers it
+        pre_res = "" if lhs else escape_me(res[-1])
+        if lhs:
+            quantifier = ".*" # non-greedy with no anchor would swallow the whole line into the capture
         try:
             final_post = glolbal_decision_6(postb.split()[0])
         except IndexError:
             if pyre:
-                res = f"re.findall(\"{quantifier}{lhs_1}{pre_res}{lhs_2}{pre_spc}([^ ]+)$\",TXT)"
+                res = f"re.findall(\"{quantifier}{pre_res}{pre_spc}([^ ]+)$\",TXT)"
                 return res
             elif grep:
                 res = f"{GREP_PRE}{pre_spc}[^ ]+${GREP_POST}"
                 return res
             else:
-                res = f"sed -E -n '{LINE_NUM}s/.*{lhs_1}{pre_res}{lhs_2}{pre_spc}([^ ]+)$/\\1/p'"
+                res = f"sed -E -n '{LINE_NUM}s/.*{pre_res}{pre_spc}([^ ]+)$/\\1/p'"
                 return res
-        if len(final_post)!=0:
-            if pyre==True:
-                res = f"re.findall(\"{quantifier}{lhs_1}{pre_res}{lhs_2}{pre_spc}([^ ]+){post_spc}{rhs_1}{str(final_post)}{rhs_2}.*\",TXT)"
-                return res
-            else:
-                return f"sed -E -n '{LINE_NUM}s/.*{lhs_1}{pre_res}{lhs_2}{pre_spc}(.+){post_spc}{rhs_1}{str(final_post)}{rhs_2}.*/\\1/p'"
-    
+        if rhs:
+            final_post = ""
+        if pyre==True:
+            res = f"re.findall(\"{quantifier}{pre_res}{pre_spc}({capture}){post_spc}{str(final_post)}.*\",TXT)"
+            return res
+        else:
+            return f"sed -E -n '{LINE_NUM}s/.*{pre_res}{pre_spc}({capture}){post_spc}{str(final_post)}.*/\\1/p'"
+
     elif len(postb.split())==0: #if len is zero for postb
         if pyre==True:
             res =  f"re.findall(\"^([^ ]+){post_spc}$\",TXT)"
@@ -75,13 +69,13 @@ def pattern_6_beta(grep,
         elif pyre==False:
             return f"sed -E -n '{LINE_NUM}s/^([^ ]+){post_spc}$/\\1/p'"
     else:
-        final_post = glolbal_decision_6(postb.split()[0])
-        
+        final_post = "" if rhs else glolbal_decision_6(postb.split()[0])
+
         if pyre==True:
-            res = f"re.findall(\"^([^ ]+){post_spc}{rhs_1}{str(final_post)}{rhs_2}.*\",TXT)"
+            res = f"re.findall(\"^([^ ]+){post_spc}{str(final_post)}.*\",TXT)"
             return res
         elif pyre==False:
-            return f"sed -E -n '{LINE_NUM}s/^([^ ]+){post_spc}{rhs_1}{str(final_post)+rhs_2}.*/\\1/p'"
+            return f"sed -E -n '{LINE_NUM}s/^([^ ]+){post_spc}{str(final_post)}.*/\\1/p'"
 
 
 """

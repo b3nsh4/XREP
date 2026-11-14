@@ -39,7 +39,7 @@ def stratg():
    pre_char_space = req['pre_char_space']
    post_char_space = req['post_char_space']
    line_num = req['LINENUMBER']
-   full_line = req['full_line'][0]
+   full_line = req['full_line'] # list of lines from the textarea
    start_index=req['start_index']
    end_index=req['end_index']
    delta_check = req['delta_check']
@@ -95,23 +95,8 @@ def stratg():
 
    lhs = is_lhs_enabled
    rhs = is_rhs_enabled
-   if lhs==True:
-      lhs_1 = "["
-      lhs_2 = "]?"
-      prd = "."  #for pattern-5 and pattern-2 when LHS vary
-      wild = ".*"+pre_spc #for pattern-5
-   else:
-      lhs_1 = ""
-      lhs_2 = ""
-      prd=""  #for pattern-5
-      wild="" #for pattern-5
-
-   if rhs==True:
-      rhs_1 = "["
-      rhs_2 = "]?"
-   else:
-      rhs_1 = ""
-      rhs_2 = ""
+   # LHS/RHS vary means "that side cannot be predicted", so the boundary word is
+   # left out of the pattern and a wildcard takes its place.
 
    LSTATUS = req['TheLineNumStat']
    if LSTATUS == True:
@@ -175,9 +160,13 @@ def stratg():
    cooked_string_copy=""
    prefetch = "sed -E "+'"'+str(LINE_NUM)+"{}s/(".format(LINE_NUM)
    # not using +str(line_num)+ AS OF NOW!!
-   if len_for_pre_boundary!=0:
-      prefetch_for_pat5 = f"sed -E -n '{str(LINE_NUM)}s/.{lhs_1}{{{str(len_for_pre_boundary)}}}{lhs_2}{wild}({prd}"
-      python_prefetch = f"re.findall(\".{lhs_1}{{{str(len_for_pre_boundary)}}}{lhs_2+wild}({prd}"
+   if len_for_pre_boundary!=0 and lhs:
+      # LHS varies, so a fixed character offset means nothing: skip anything instead
+      prefetch_for_pat5 = f"sed -E -n '{str(LINE_NUM)}s/.*{pre_spc}("
+      python_prefetch = f"re.findall(\".*{pre_spc}("
+   elif len_for_pre_boundary!=0:
+      prefetch_for_pat5 = f"sed -E -n '{str(LINE_NUM)}s/^.{{{str(len_for_pre_boundary)}}}("
+      python_prefetch = f"re.findall(\"^.{{{str(len_for_pre_boundary)}}}("
    else:
       python_prefetch = f"re.findall(\"\\s*("
       prefetch_for_pat5 = f"sed -E -n '{str(LINE_NUM)}s/\\s*("
@@ -240,17 +229,6 @@ def stratg():
          else:
             space_after = False
          return space_after
-
-   def glolbal_decision_for_pattern3(string):
-      if len(string)>4: #checking if string is gt4
-         gt4 = True
-         shorted_str = string[:3]
-         len_after_shorted = str(len(string[3:]))
-         return shorted_str+".{"+len_after_shorted+"}"
-      elif len(string)==0:
-         return "" #if whatever is empty
-      else:
-         return string
 
    def glolbal_len_decision(string):
       if len(string)>4: #checking if string is gt4 if yes, take 4chars, rest as .{N}
@@ -319,31 +297,23 @@ def stratg():
       
       patt_2_res = ''.join(lazy_pattern(di_2)) 
       pyre = PYTHON_RE
-      #if preb pre_char_space exists, there is no string before TARGET, so 1 group (theoritically)
-      if " " in pre_boundary:
-         grp="2"
-      else:
+
+      if lhs==True: # position from the left is meaningless if the left side varies
+         return "non_useful_pattern"
+
+      # pattern-2 is positional: skip N words from the start of the line
+      preb, grp = pat_2_ready(pre_boundary, pyre)
+
+      if len(lhs_static_str)!=0:
+         preb = ".*"+gld(lhs_static_str[-1])+pre_spc
          grp="1"
-      
-      if len_for_pre_boundary == 0:
-         quantifier = "^"
-      else:
-         quantifier = ".*"
-      
-      preb = pat_2_ready(pre_boundary.lstrip().split(" "),pre_boundary)
+
       # static string support for post
       if len(rhs_static_str)!=0:
-         postb=gld(rhs_static_str[0])
+         postb=gld(rhs_static_str[0])+".*"
       else:
-         postb = ".*"    
-      
-      if lhs==True:
-         return "non_useful_pattern"
-      
-      if len(lhs_static_str)!=0:
-         preb = gld(lhs_static_str[-1])+pre_spc
-         grp="1"
-      
+         postb = ".*"
+
       if pyre==True:
          res = f"re.findall(\"{preb}({patt_2_res}){post_spc}{postb}\",TXT)"
          pyre_2_result = res
@@ -351,14 +321,14 @@ def stratg():
       elif grep==True:
          return f"{GREP_PRE}{patt_2_res}{GREP_POST}"
       else:
-         return f"sed -E -n '{LINE_NUM}s/{quantifier}{preb}({patt_2_res}){post_spc}{postb}/\\{grp}/p'"
+         return f"sed -E -n '{LINE_NUM}s/{preb}({patt_2_res}){post_spc}{postb}/\\{grp}/p'"
 
    
    def pattern_5(): #mostly have \\w+ than [[:class:]]
       global pyre_5_result
       pyre = PYTHON_RE
       if delta_check==True:
-         final = prefetch_for_pat5+"[^ ]+"+f"){post_spc}/\\1/p'"
+         final = prefetch_for_pat5+"[^ ]+"+f"){post_spc}.*/\\1/p'"
          
          if pyre==True:
             final = python_prefetch+"[^ ]+"+f'){post_spc}",TXT)'
@@ -374,9 +344,7 @@ def stratg():
          di_4 = [i[0] for i in groupby(di_4)]
 
          res = repeating_stuff(di_4)
-         final = prefetch_for_pat5+res+f"){post_spc}/\\1/p'"
-         if pre==True:
-            return
+         final = prefetch_for_pat5+res+f"){post_spc}.*/\\1/p'"
          if pyre==True:
             final = python_prefetch+res+f'){post_spc}",TXT)'
             pyre_5_result = final
@@ -389,7 +357,7 @@ def stratg():
       else:
          if len(di_3)!=0:
             res = repeating_stuff(di_3)
-            final = prefetch_for_pat5+res+f"){post_spc}/\\1/p'"
+            final = prefetch_for_pat5+res+f"){post_spc}.*/\\1/p'"
             if pyre==True:
                final = python_prefetch+res+f'){post_spc}",TXT)'
                pyre_5_result = final
@@ -455,7 +423,8 @@ def stratg():
                  rhs_static_str,
                  cooked_string_copy,
                  LINE_NUM,
-                 pre_char_space
+                 pre_char_space,
+                 pre_boundary
                  )
          if pyre:
             pyre_1_result = patt1_res
@@ -490,7 +459,7 @@ def stratg():
          pre_bndry_patt3="\\s*^"
       else:
          splitting_for_global_fn = pre_boundary.split()[-1]
-         pre_bndry_patt3 = glolbal_decision_for_pattern3(escape_me(splitting_for_global_fn))
+         pre_bndry_patt3 = gld(splitting_for_global_fn) # shorten first, then escape
       #settlement for pre_boundary
       prefetch_complex_subsitit = "sed -E -n "+'"'+str(LINE_NUM)+"s/("
       if len_for_pre_boundary==0 and len_for_post_boundary==0:
@@ -571,27 +540,32 @@ def stratg():
       else:
          quantifier = ".*"
       pyre = PYTHON_RE
+
+      # nearest word on the left is the anchor (or the last static LHS string)
+      if len(lhs_static_str)!=0:
+         closest_pre_boundary = gld(lhs_static_str[-1])
+      elif splitted_pre_len!=0:
+         closest_pre_boundary = gld(splitted_pre[-1])
+      else:
+         closest_pre_boundary = ""
+
+      if lhs==True: # left side varies: no anchor, skip anything
+         anchor, py_lead, sed_lead = "", quantifier, ".*"
+      elif closest_pre_boundary=="": # target starts the line
+         anchor, py_lead, sed_lead = "", "^", "^"
+      else:
+         anchor, py_lead, sed_lead = closest_pre_boundary, quantifier, ".*"
+
       if delta_check==True:
-         
-         # custom static string does not exist 
-         if len(lhs_static_str)==0:
-            if splitted_pre_len!=0:
-               closest_pre_boundary = gld(splitted_pre[-1])
-            elif splitted_pre_len==0:
-               closest_pre_boundary = ""
-         # custom static string exists
-         elif len(lhs_static_str)!=0:
-            closest_pre_boundary = gld(lhs_static_str[-1])
-         
          if pyre==True:
-            res =  f"re.findall(\"{quantifier}{lhs_1+closest_pre_boundary+lhs_2}{pre_spc}([^ ]+){post_spc}.*\",TXT)"
+            res =  f"re.findall(\"{py_lead}{anchor}{pre_spc}([^ ]+){post_spc}.*\",TXT)"
             pyre_4_result = res
             return res
          elif grep==True:
             return f"{GREP_PRE}{closest_pre_boundary}{pre_spc}[^ ]+{GREP_POST}"
          else:
-            return  f"sed -E -n '{LINE_NUM}s/.*{lhs_1+closest_pre_boundary+lhs_2}{pre_spc}([^ ]+){post_spc}.*/\\1/p'"
-      
+            return  f"sed -E -n '{LINE_NUM}s/{sed_lead}{anchor}{pre_spc}([^ ]+){post_spc}.*/\\1/p'"
+
       nonlocal cooked_pre_boundary
       final_cooked_string = ""
       temp = []
@@ -608,26 +582,18 @@ def stratg():
          elif i[1]==1:
             stuff=str(i[0])
             final_cooked_string+=stuff
-      
-      if len(lhs_static_str)==0: #static-str invoking
-         if splitted_pre_len!=0:
-            closest_pre_boundary = gld(splitted_pre[-1])
-         elif splitted_pre_len==0:
-            closest_pre_boundary = ""
-      elif len(lhs_static_str)!=0:
-         closest_pre_boundary = gld(lhs_static_str[-1])
-      
+
       if len(final_cooked_string)>40:
          return "long_result_ignored"
       else:
          if pyre==True:
-            res  = f"re.findall(\"{quantifier}{lhs_1+closest_pre_boundary+lhs_2}{pre_spc}({final_cooked_string}){post_spc}.*\",TXT)"
+            res  = f"re.findall(\"{py_lead}{anchor}{pre_spc}({final_cooked_string}){post_spc}.*\",TXT)"
             pyre_4_result = res
             return res
          elif grep:
             return f"{GREP_PRE}{closest_pre_boundary}{pre_spc}{final_cooked_string}{GREP_POST}"
          else:
-            return  f"sed -E -n '{LINE_NUM}s/.*{lhs_1+closest_pre_boundary+lhs_2}{pre_spc}({final_cooked_string}){post_spc}.*/\\1/p'"
+            return  f"sed -E -n '{LINE_NUM}s/{sed_lead}{anchor}{pre_spc}({final_cooked_string}){post_spc}.*/\\1/p'"
 
    def pattern_6():
       pyre = PYTHON_RE
@@ -665,23 +631,15 @@ def stratg():
    pattern_4_result = pattern_4(di)
    pattern_2_result = pattern_2()
    patt6_result = pattern_6()
-   if len(di_3) > 15:
-      pattern_5_result = pattern_5()
-      pattern_3_result = pattern_3()
-      pattern_1_result = pattern_1()
+   pattern_3_result = pattern_3()
+   pattern_1_result = pattern_1()
+   # pattern_5 last: its repeating_stuff() call appends to cooked_string_copy,
+   # which patterns 1 and 3 read
+   pattern_5_result = pattern_5()
 
-      patterns = [pattern_1_result, pattern_2_result, pattern_3_result, pattern_4_result, pattern_5_result, patt6_result]
-      final_return = {f"pattern_{i+1}_result": result for i, result in enumerate(patterns)}
-      return final_return
-
-   else:
-
-      pattern_3_result = pattern_3()
-      pattern_1_result = pattern_1()
-      pattern_5_result = pattern_5()
-      patterns = [pattern_1_result, pattern_2_result, pattern_3_result, pattern_4_result, pattern_5_result, patt6_result]
-      final_return = {f"pattern_{i+1}_result": result for i, result in enumerate(patterns)}
-      return final_return
+   patterns = [pattern_1_result, pattern_2_result, pattern_3_result, pattern_4_result, pattern_5_result, patt6_result]
+   final_return = {f"pattern_{i+1}_result": result for i, result in enumerate(patterns)}
+   return final_return
 
 @app.route('/bug')
 def bug_report():
