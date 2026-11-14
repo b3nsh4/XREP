@@ -63,6 +63,21 @@ function LHSChkFn() {
 
 }
 
+let islearnchecked = false;
+
+// "Learn from all lines": the selection means "this field on every line like
+// this one", so the line-number option (one line only) does not apply.
+function LearnChkFn() {
+    islearnchecked = document.getElementById("learncheck").checked;
+    const line_box = document.getElementById("LineChecker");
+    if (islearnchecked) {
+        line_box.checked = false;
+        islinechecked = false;
+    }
+    line_box.disabled = islearnchecked;
+    document.getElementById("learn_card").style.display = islearnchecked ? "block" : "none";
+}
+
 function nongreedy() {
     isgreedychecked = document.getElementById("greedyChecker").checked;
 
@@ -198,5 +213,6 @@ let patt4_run_res = "";
 let patt5_run_res = "";
 let patt6_run_res = "";
 let patt7_run_res = "";
+let patt8_run_res = "";
 let sorted_custom_brd=[];
 let line_to_run="";

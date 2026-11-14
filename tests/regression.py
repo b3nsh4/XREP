@@ -74,6 +74,36 @@ GENERAL = [
 ]
 
 
+# "Learn from all lines" (pattern 8, opt-in): learn from every line in the
+# textarea. (case id, lines, selected line, target, occurrence, values expected
+# from the whole text; None = should say it cannot learn)
+NG3 = ['10.0.0.5 - - [14/Nov/2026:10:22:01 +0000] "GET /index.html HTTP/1.1" 200 5123 "-" "curl/8.4.0"',
+       '192.168.1.20 - - [14/Nov/2026:10:22:07 +0000] "GET /favicon.ico HTTP/1.1" 304 - "-" "Mozilla/5.0"',
+       '10.0.0.9 - - [14/Nov/2026:10:23:15 +0000] "POST /api/v1/login HTTP/1.1" 401 87 "https://example.com/" "Wget/1.21 (linux-gnu)"']
+SY4 = [SYSLOG,
+       "Nov 14 10:22:07 myhost sshd[987]: Failed password for admin from 192.168.1.20 port 40022 ssh2",
+       "Nov 14 10:22:09 myhost CRON[4410]: pam_unix(cron:session): session opened for user root",
+       "Nov 14 10:23:15 myhost sshd[45012]: Failed password for invalid user test from 10.0.0.9 port 4022 ssh2"]
+LS3 = [LS, "drwxr-xr-x 12 ben users 128 Nov  2 09:01 src",
+       "-rw-r--r-- 1 root root 1048576 Oct 30 23:59 big file.iso"]
+KV3 = ["user=alice id=1 status=ok", "user=bob id=22 status=failed reason=timeout", "user=carol id=303 status=ok"]
+LEARN = [
+    ("nginx-bytes", NG3, 1, "5123", 0, ["5123", "-", "87"]),
+    ("nginx-agent", NG3, 1, "curl/8.4.0", 0, ["curl/8.4.0", "Mozilla/5.0", "Wget/1.21 (linux-gnu)"]),
+    ("nginx-ip", NG3, 1, "10.0.0.5", 0, ["10.0.0.5", "192.168.1.20", "10.0.0.9"]),
+    ("nginx-path-line2", NG3, 2, "/favicon.ico", 0, ["/index.html", "/favicon.ico", "/api/v1/login"]),
+    ("syslog-user", SY4, 1, "root", 0, ["root", "admin", "invalid user test"]),
+    ("syslog-pid", SY4, 1, "1234", 0, ["1234", "987", "4410", "45012"]),
+    ("syslog-ip-line2", SY4, 2, "192.168.1.20", 0, ["10.0.0.5", "192.168.1.20", "10.0.0.9"]),
+    ("ls-size", LS3, 1, "4096", 0, ["4096", "128", "1048576"]),
+    ("ls-name", LS3, 1, "notes.txt", 0, ["notes.txt", "src", "big file.iso"]),
+    ("df-use-header", MULTI, 2, "44%", 0, ["44%", "0%"]),
+    ("kv-id", KV3, 1, "1", 0, ["1", "22", "303"]),
+    ("kv-status-extra-field", KV3, 2, "failed", 0, ["ok", "failed", "ok"]),
+    ("single-line", [PING], 1, "50%", 0, None),
+]
+
+
 def nth_index(s, sub, n):
     i = -1
     for _ in range(n + 1):
@@ -197,4 +227,24 @@ for cid, line, target, others, expected in GENERAL:
     print(f"  {'OK  ' if ok else 'FAIL'} {cid:14} {pat}\n       -> {got}")
     results.append(dict(case=cid + "-general", mode="sed", n=7, pattern=pat,
                         verdict="OK" if ok else "FAIL", got=repr(got)))
+
+print("\nlearn from all lines (pattern 8, sed and python over the whole text):")
+for cid, lines, ln, target, occ, expected in LEARN:
+    for mode in ("sed", "py"):
+        body, _ = build(lines, ln, target, occ, {"learn_all": True}, [], mode)
+        out = client.post("/entry", json=body).get_json()
+        pat, info = out["pattern_8_result"], out["learn_info"]
+        text = "\n".join(lines)
+        got, err = run_sed(pat, text) if mode == "sed" else run_py(pat, text)
+        ok = got == expected if expected is not None else got is None and pat == "no_reliable_pattern"
+        print(f"  {'OK  ' if ok else 'FAIL'} {cid:22} {mode:3} {info}\n       {pat}\n       -> {got if got is not None else err}")
+        results.append(dict(case=cid + "-learn", mode=mode, n=8, pattern=pat,
+                            verdict="OK" if ok else "FAIL", got=repr(got)))
+# without the checkbox, pattern 8 stays empty
+body, _ = build([PING], 1, "50%", 0, {}, [], "sed")
+off = client.post("/entry", json=body).get_json()
+quiet = off["pattern_8_result"] == "" and off["learn_info"] == ""
+print(f"  {'OK  ' if quiet else 'FAIL'} learn-off: pattern 8 empty when the box is unchecked")
+results.append(dict(case="learn-off", mode="sed", n=8, pattern=off["pattern_8_result"],
+                    verdict="OK" if quiet else "FAIL", got=""))
 sys.exit(1 if any(r["verdict"] in ("FAIL", "ERROR", "CRASH") for r in results) else 0)

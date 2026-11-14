@@ -56,7 +56,9 @@
 
     StaticBrd: <input type="checkbox" class="form-check-input" autocomplete="off" id="brdcheck" onclick="show_brd_options()"> &nbsp;&nbsp;&nbsp;&nbsp;
 
-   Δ-Target: <input type="checkbox" class="form-check-input" autocomplete="off" id="deltacheck"> 
+   Δ-Target: <input type="checkbox" class="form-check-input" autocomplete="off" id="deltacheck"> &nbsp;&nbsp;&nbsp;&nbsp;
+
+   Learn from all lines: <input type="checkbox" class="form-check-input" autocomplete="off" id="learncheck" onchange="LearnChkFn()"> 
  
   </p> 
   </center>
@@ -75,6 +77,11 @@
       </center><br>
 
   <div class="row">
+    <div class="col-sm-12" id="learn_card" style="display:none">
+      <h5>LEARNED FROM ALL LINES <small class="text-muted" style="font-size:11px" id="learn_info"></small>
+     <button onclick="copyElementText('patt8')" style="font-size:10px" class="btn btn-link">copy </button></h5>
+      <pre id="patt8" style="font-size: 15px;"></pre>
+    </div>
     <div class="col-sm-12">
       <h5>BEST MATCH <small class="text-muted" style="font-size:11px">least context, most general shape that still lands on your selection</small>
      <button onclick="copyElementText('patt7')" style="font-size:10px" class="btn btn-link">copy </button></h5>

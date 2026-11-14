@@ -44,6 +44,7 @@ function generator() {
         TheLHSNumStat: isLHSchecked,
         TheRHSNumStat: isRHSchecked,
         full_line: entire_line,
+        learn_all: islearnchecked,
         // word_index:word_index,
         // static_array: custom_brd_list
     }
@@ -69,6 +70,8 @@ function generator() {
         document.querySelector("#patt5").innerText = data.pattern_5_result;
         document.querySelector("#patt6").innerText = data.pattern_6_result;
         document.querySelector("#patt7").innerText = data.pattern_7_result;
+        document.querySelector("#patt8").innerText = data.pattern_8_result || "";
+        document.querySelector("#learn_info").innerText = data.learn_info || "";
         patt1_run_res = data.pattern_1_result;
         patt2_run_res = data.pattern_2_result;
         patt3_run_res = data.pattern_3_result;
@@ -76,6 +79,7 @@ function generator() {
         patt5_run_res = data.pattern_5_result;
         patt6_run_res = data.pattern_6_result;
         patt7_run_res = data.pattern_7_result;
+        patt8_run_res = data.pattern_8_result;
         // document.body.appendChild(document.createTextNode(data.sub_with_spec_nums));
     }();
 

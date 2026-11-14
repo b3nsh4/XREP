@@ -1,6 +1,6 @@
 from flask import Flask,render_template,request,jsonify,make_response
 from itertools import groupby
-import json,sys,os,uuid
+import json,sys,os,uuid,re
 
 # append module dir
 sys.path.append('algos')
@@ -22,6 +22,7 @@ from improved_len_decision import glolbal_len_decision as gld
 from wrapper import *
 from period_repeats import compress as period_compress
 from best_match import search as best_match_search, python_group_free
+from learn_lines import learn as learn_from_lines
 
 
 #modules for static string
@@ -49,6 +50,7 @@ def stratg():
    end_point = req['URLpath']
    grep = req['grep']
    NonGreedyStatus = req['NonGreedy']
+   learn_all = req.get('learn_all', False) # opt-in: learn from every line in the textarea
    
    if end_point=="/pythonre":
       PYTHON_RE = True
@@ -156,6 +158,8 @@ def stratg():
       "pattern_5_result":"Non-useful pattern!",
       "pattern_6_result":"Non-useful pattern!",
       "pattern_7_result":"Non-useful pattern!",
+      "pattern_8_result":"Non-useful pattern!" if learn_all else "",
+      "learn_info":"",
        }
 
    #global variables for this function#
@@ -634,6 +638,30 @@ def stratg():
          return f"{GREP_PRE}{target}{GREP_POST}"
       return f"sed -E -n '{LINE_NUM}s/{left}({target}){right}/\\1/p'"
 
+   def pattern_8(): # learn from all lines (algos/v2/learn_lines.py); opt-in only
+      if not learn_all:
+         return "", ""
+      res = learn_from_lines(full_line, line_num-1, start_index, end_index+1)
+      if res is None:
+         return "no_reliable_pattern", "needs at least one more line with the same structure"
+      info = f"learned from {res['used']} of {res['considered']} lines"
+      if res["skipped"]:
+         info += ", skipped line " + ", ".join(str(i+1) for i in res["skipped"][:10])
+         if len(res["skipped"]) > 10:
+            info += " ..."
+      left, target, right = res["left"], res["target"], res["right"]
+      if PYTHON_RE:
+         body = left + "(" + python_group_free(target) + ")" + right
+         # findall runs over the whole text, so nothing may cross a line break
+         # (sed reads one line at a time and never has this problem)
+         body = re.sub(r'(?<!\\)\\s', '[ \\\\t]', body)
+         body = re.sub(r'(?<!\\)\[\^', '[^\\\\n', body)
+         body = re.sub(r'(?<!\\)"', '\\"', body) # quotes inside the Python string literal
+         return f"re.findall(\"{body}\",TXT,re.M)", info
+      elif grep:
+         return f"{GREP_PRE}{target}{GREP_POST}", info
+      return f"sed -E -n 's/{left}({target}){right}/\\1/p'", info
+
    sub_with_spec_nums = sub_with_specific_numbering(di)
    pattern_4_result = pattern_4(di)
    pattern_2_result = pattern_2()
@@ -647,6 +675,7 @@ def stratg():
 
    patterns = [pattern_1_result, pattern_2_result, pattern_3_result, pattern_4_result, pattern_5_result, patt6_result, pattern_7_result]
    final_return = {f"pattern_{i+1}_result": result for i, result in enumerate(patterns)}
+   final_return["pattern_8_result"], final_return["learn_info"] = pattern_8()
    return final_return
 
 @app.route('/bug')
