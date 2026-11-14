@@ -7,6 +7,7 @@ sys.path.append('algos')
 sys.path.append('.logs')
 sys.path.append('algos/special_patterns')
 sys.path.append('algos/common_mods')
+sys.path.append('algos/v2')
 
 from lazy_match import lazy_pattern
 from lookup import *
@@ -19,6 +20,8 @@ from reports import init_report
 from static_arrang import static_res
 from improved_len_decision import glolbal_len_decision as gld
 from wrapper import *
+from period_repeats import compress as period_compress
+from best_match import search as best_match_search, python_group_free
 
 
 #modules for static string
@@ -151,6 +154,8 @@ def stratg():
       "pattern_3_result":"Non-useful pattern!",
       "pattern_4_result":"Non-useful pattern!",
       "pattern_5_result":"Non-useful pattern!",
+      "pattern_6_result":"Non-useful pattern!",
+      "pattern_7_result":"Non-useful pattern!",
        }
 
    #global variables for this function#
@@ -241,44 +246,28 @@ def stratg():
 
    #fn for alnum (refer alnum.py)
    def alnum_algo(old,new): #old is the list for alnum filter, results to new ,both shoould be list
-      for k in zip(old[::2],old[1::2]):
-         temp = all(x in possible_alnum for x in k)
-         if temp == True:
-             new.append("\\w+")
-         else:
-            for i in k:
-               new.append(i)
-      if len(old)%2!=0:
-         if len(new)>1:
-            if old[-1] in possible_alnum and new[-1] == "\\w+":
-               new[-1]="\\w+"
-            else:
-               new.append(old[-1])
+      # any run of 2+ alphanumeric class tokens becomes \w+ (whole runs, not pairs,
+      # so a run that starts at an odd position is still merged)
+      run = []
+      for t in old+[None]:
+         if t is not None and t in possible_alnum:
+            run.append(t)
+            continue
+         new.extend(["\\w+"] if len(run)>1 else run)
+         run = []
+         if t is not None:
+            new.append(t)
 
    def repeating_stuff(list_to_filter): #to fix repeat (refer rept.py in termux)
       t=[] #stores result of N number repeats [('foo','bar')N]
       temp = []
       global cooked_string_copy
       global number_of_repeats
-      for k in zip(list_to_filter[::2],list_to_filter[1::2]):
-         t.append(k)
-      if len(list_to_filter)%2!=0:
-         t.append(list_to_filter[-1])
-      #grouping with numbering
-      for i,k in groupby(t):
-         l=list(k)
-         temp.append((i,len(l)))
-      #filtering from temp
-      cooked_string=""
-      for m in temp:
-         t = ''.join(m[0])
-         if m[1]>1:
-            number_of_repeats+=1
-            cooked_string+=f"({t}){{{str(m[1])}}}"
-            # https://stackoverflow.com/a/70481363/6655469 ABOUT {{{VAR}}}
-         elif m[1]==1:
-            for n in m[0]:
-               cooked_string+=n
+      # The 2021 version paired tokens two at a time and grouped equal pairs, which
+      # missed repeats starting at an odd position. period_compress finds the
+      # repeating unit with the KMP prefix function (see algos/v2/period_repeats.py).
+      cooked_string, groups = period_compress(list_to_filter)
+      number_of_repeats += groups  # pattern_3 needs this to number its groups
       cooked_string_copy+=cooked_string
       return cooked_string
    
@@ -328,6 +317,8 @@ def stratg():
       global pyre_5_result
       pyre = PYTHON_RE
       if delta_check==True:
+         if lhs==True: # shape unknown and position unknown
+            return "non_useful_pattern"
          final = prefetch_for_pat5+"[^ ]+"+f"){post_spc}.*/\\1/p'"
          
          if pyre==True:
@@ -468,28 +459,21 @@ def stratg():
          return (f"sed -E '{LINE_NUM}s/(.+)?({cooked_string_copy})$(.*)/XXX/'")
       
       elif len_for_pre_boundary==0: #preboundary missing
-         if number_of_repeats==0:
-            if PYTHON_RE:
-               return f"re.sub(\"({quantifier})({cooked_string_copy}){post_spc}({cooked_post_boundary})\\s*?({quantifier})\",r'XXX \\3 \\4',TXT)"
-            return (f"sed -E '{LINE_NUM}s/(.+)?({cooked_string_copy}){post_spc}({cooked_post_boundary})\\s*(.*)/XXX \\3 \\4/'")
-         else:
-            if PYTHON_RE:
-               return f"re.sub(\"({quantifier})({cooked_string_copy}){post_spc}({cooked_post_boundary})\\s*?({quantifier})\",r'XXX \\4 \\5',TXT)"
-            return (f"sed -E '{LINE_NUM}s/(.+)?({cooked_string_copy})\\s*({cooked_post_boundary})\\s*(.*)/XXX \\4 \\5/'")
+         # groups inside the target (repeats like (..){3}) shift the later group numbers
+         g_post, g_tail = 3+number_of_repeats, 4+number_of_repeats
+         if PYTHON_RE:
+            return f"re.sub(\"({quantifier})({cooked_string_copy}){post_spc}({cooked_post_boundary})\\s*?({quantifier})\",r'XXX \\{g_post} \\{g_tail}',TXT)"
+         return (f"sed -E '{LINE_NUM}s/(.+)?({cooked_string_copy}){post_spc}({cooked_post_boundary})\\s*(.*)/XXX \\{g_post} \\{g_tail}/'")
       
       elif len_for_post_boundary==0: #postboundry missing
          if PYTHON_RE:
             return f"re.sub(\"({quantifier})({pre_bndry_patt3}){pre_spc}({cooked_string_copy})$\",r'\\1 \\2 XXX',TXT)"
          return (f"sed -E '{LINE_NUM}s/(.+)?({pre_bndry_patt3}){pre_spc}({cooked_string_copy})$/\\1 \\2 XXX/'")
       else:
-         if number_of_repeats ==0:
-            if PYTHON_RE:
-               return f"re.sub(\"({quantifier})({pre_bndry_patt3}){pre_spc}({cooked_string_copy}){post_spc}({cooked_post_boundary})({quantifier})\",r'\\1 \\2 XXX \\4 \\5',TXT)"
-            return (f"sed -E '{LINE_NUM}s/(.+)?({pre_bndry_patt3})\\s*({cooked_string_copy})\\s*({cooked_post_boundary})(.*)/\\1 \\2 XXX \\4 \\5/'")
-         else:
-            if PYTHON_RE:
-               return f"re.sub(\"({quantifier})({pre_bndry_patt3}){pre_spc}({cooked_string_copy}){post_spc}({cooked_post_boundary})({quantifier})\",r'\\1 \\2 XXX \\5 \\6',TXT)"
-            return (f"sed -E '{LINE_NUM}s/(.+)?({pre_bndry_patt3})\\s*({cooked_string_copy})\\s*({cooked_post_boundary})(.*)/\\1 \\2 XXX \\5 \\6/'")
+         g_post, g_tail = 4+number_of_repeats, 5+number_of_repeats
+         if PYTHON_RE:
+            return f"re.sub(\"({quantifier})({pre_bndry_patt3}){pre_spc}({cooked_string_copy}){post_spc}({cooked_post_boundary})({quantifier})\",r'\\1 \\2 XXX \\{g_post} \\{g_tail}',TXT)"
+         return (f"sed -E '{LINE_NUM}s/(.+)?({pre_bndry_patt3})\\s*({cooked_string_copy})\\s*({cooked_post_boundary})(.*)/\\1 \\2 XXX \\{g_post} \\{g_tail}/'")
 
 
    def count_this_repeats(list_to_filter): #can be used in di_1 if needed
@@ -557,6 +541,8 @@ def stratg():
          anchor, py_lead, sed_lead = closest_pre_boundary, quantifier, ".*"
 
       if delta_check==True:
+         if lhs==True: # shape unknown and left side unknown: nothing left to find it by
+            return "non_useful_pattern"
          if pyre==True:
             res =  f"re.findall(\"{py_lead}{anchor}{pre_spc}([^ ]+){post_spc}.*\",TXT)"
             pyre_4_result = res
@@ -627,17 +613,39 @@ def stratg():
       return res
    
 
+   def pattern_7(): # best match: search for the right strictness (algos/v2/best_match.py)
+      # target shapes from general to specific, taken from the pipeline above
+      levels = [
+         ("any", ".+" if " " in string_selected else "[^ ]+"),
+         ("shape", cooked_string_copy),           # \w merges + period repeats
+         ("classes", period_compress(di_2)[0]),   # exact classes + period repeats
+         ("literal", escape_me(string_selected)),
+      ]
+      if delta_check: # target's structure may change: only the most general shape
+         levels = levels[:1]
+      res = best_match_search(this_full_text, start_index, end_index+1, levels,
+                              allow_left=not lhs, allow_right=not rhs)
+      if res is None:
+         return "no_reliable_pattern"
+      left, target, right = res["left"], res["target"], res["right"]
+      if PYTHON_RE:
+         return f"re.findall(\"{left}({python_group_free(target)}){right}\",TXT,re.M)"
+      elif grep:
+         return f"{GREP_PRE}{target}{GREP_POST}"
+      return f"sed -E -n '{LINE_NUM}s/{left}({target}){right}/\\1/p'"
+
    sub_with_spec_nums = sub_with_specific_numbering(di)
    pattern_4_result = pattern_4(di)
    pattern_2_result = pattern_2()
    patt6_result = pattern_6()
    pattern_3_result = pattern_3()
    pattern_1_result = pattern_1()
+   pattern_7_result = pattern_7() # before pattern_5, which appends to cooked_string_copy
    # pattern_5 last: its repeating_stuff() call appends to cooked_string_copy,
    # which patterns 1 and 3 read
    pattern_5_result = pattern_5()
 
-   patterns = [pattern_1_result, pattern_2_result, pattern_3_result, pattern_4_result, pattern_5_result, patt6_result]
+   patterns = [pattern_1_result, pattern_2_result, pattern_3_result, pattern_4_result, pattern_5_result, patt6_result, pattern_7_result]
    final_return = {f"pattern_{i+1}_result": result for i, result in enumerate(patterns)}
    return final_return
 

@@ -68,12 +68,14 @@ function generator() {
         document.querySelector("#patt4").innerText = data.pattern_4_result;
         document.querySelector("#patt5").innerText = data.pattern_5_result;
         document.querySelector("#patt6").innerText = data.pattern_6_result;
+        document.querySelector("#patt7").innerText = data.pattern_7_result;
         patt1_run_res = data.pattern_1_result;
         patt2_run_res = data.pattern_2_result;
         patt3_run_res = data.pattern_3_result;
         patt4_run_res = data.pattern_4_result;
         patt5_run_res = data.pattern_5_result;
         patt6_run_res = data.pattern_6_result;
+        patt7_run_res = data.pattern_7_result;
         // document.body.appendChild(document.createTextNode(data.sub_with_spec_nums));
     }();
 

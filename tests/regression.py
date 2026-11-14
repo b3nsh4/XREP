@@ -56,6 +56,21 @@ CASES = [
     ("syslog-user-static-lhs", [SYSLOG], 1, "root", 0, {}, [("for", 0)]),
     ("nginx-timestamp-long", [NGINX], 1, "14/Nov/2026:10:22:01 +0000", 0, {}, []),
     ("ls-name-lhsvary", [LS], 1, "notes.txt", 0, {"TheLHSNumStat": True}, []),
+    ("kv-repeated-anchor", ["user=alice id=1 user=bob id=2"], 1, "1", 0, {}, []),
+    ("ping-loss-delta-lhsvary", [PING], 1, "50%", 0, {"delta_check": True, "TheLHSNumStat": True}, []),
+]
+
+# Best match (pattern 7) should also work on other lines with the same structure.
+# (case id, selected line, target, other lines, values expected from all lines)
+GENERAL = [
+    ("ping-loss", PING, "50%",
+     ["3 packets transmitted, 3 received, 0% packet loss, time 2003ms"], ["50%", "0%"]),
+    ("syslog-ip", SYSLOG, "10.0.0.5",
+     ["Nov 14 10:23:09 myhost sshd[1301]: Failed password for admin from 192.168.1.20 port 40022 ssh2"],
+     ["10.0.0.5", "192.168.1.20"]),
+    ("syslog-user", SYSLOG, "root",
+     ["Nov 14 10:23:09 myhost sshd[1301]: Failed password for admin from 192.168.1.20 port 40022 ssh2"],
+     ["root", "admin"]),
 ]
 
 
@@ -145,11 +160,11 @@ for cid, lines, ln, target, occ, opts, statics in CASES:
             pats = None
             crash = f"{type(ex).__name__}: {ex}"
         if not isinstance(pats, dict):
-            for n in range(1, 7):
+            for n in range(1, 8):
                 results.append(dict(case=cid, mode=mode, n=n, pattern=None,
                                     verdict="CRASH", got=crash if pats is None else pats))
             continue
-        for n in range(1, 7):
+        for n in range(1, 8):
             pat = pats.get(f"pattern_{n}_result")
             pat = pat if isinstance(pat, str) else str(pat)
             if mode == "sed":
@@ -164,10 +179,22 @@ if OUT:
 
 # summary grid
 from collections import Counter
-print(f"{'case':26} mode  p1        p2        p3        p4        p5        p6")
+print(f"{'case':26} mode  p1        p2        p3        p4        p5        p6        p7(best)")
 for cid, *_ in CASES:
     for mode in ("sed", "py"):
         row = [r["verdict"] for r in results if r["case"] == cid and r["mode"] == mode]
         print(f"{cid:26} {mode:5} " + " ".join(f"{v:9}" for v in row))
 print(Counter(r["verdict"] for r in results))
+
+print("\nbest match on other lines (sed):")
+general_ok = True
+for cid, line, target, others, expected in GENERAL:
+    body, _ = build([line], 1, target, 0, {}, [], "sed")
+    pat = client.post("/entry", json=body).get_json()["pattern_7_result"]
+    got, err = run_sed(pat, "\n".join([line] + others))
+    ok = got == expected
+    general_ok &= ok
+    print(f"  {'OK  ' if ok else 'FAIL'} {cid:14} {pat}\n       -> {got}")
+    results.append(dict(case=cid + "-general", mode="sed", n=7, pattern=pat,
+                        verdict="OK" if ok else "FAIL", got=repr(got)))
 sys.exit(1 if any(r["verdict"] in ("FAIL", "ERROR", "CRASH") for r in results) else 0)

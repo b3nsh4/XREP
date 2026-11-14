@@ -197,5 +197,6 @@ let patt3_run_res = "";
 let patt4_run_res = "";
 let patt5_run_res = "";
 let patt6_run_res = "";
+let patt7_run_res = "";
 let sorted_custom_brd=[];
 let line_to_run="";
