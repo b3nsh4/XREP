@@ -1,37 +1,72 @@
-function generator() {   
-    const path_name = window.location.pathname
+// Runs the generator in a Web Worker with Pyodide (static/js/pyworker.js).
+// There is no server: the text in the textarea never leaves the browser.
+const xrep_worker = new Worker("static/js/pyworker.js", { type: "module" });
+const engine_status = document.getElementById("engine_status");
+let next_request_id = 0;
+let latest_request_id = -1;
+
+xrep_worker.onmessage = (event) => {
+    const msg = event.data;
+    if ("ready" in msg) {
+        engine_status.innerText = msg.ready ? "" : "Could not load the Python engine: " + msg.error;
+        return;
+    }
+    if (msg.id !== latest_request_id) {
+        return; // a newer request was sent after this one
+    }
+    if (!msg.ok) {
+        engine_status.innerText = "Error: " + msg.error;
+        return;
+    }
+    engine_status.innerText = "";
+    show_result(msg.data);
+};
+xrep_worker.onerror = (event) => {
+    engine_status.innerText = "Could not start the Python engine: " + event.message;
+};
+
+function show_result(data) {
+    document.querySelector("#patt1").innerText = data.pattern_1_result;
+    document.querySelector("#patt2").innerText = data.pattern_2_result;
+    document.querySelector("#patt3").innerText = data.pattern_3_result;
+    document.querySelector("#patt4").innerText = data.pattern_4_result;
+    document.querySelector("#patt5").innerText = data.pattern_5_result;
+    document.querySelector("#patt6").innerText = data.pattern_6_result;
+    document.querySelector("#patt7").innerText = data.pattern_7_result;
+    document.querySelector("#patt8").innerText = data.pattern_8_result || "";
+    document.querySelector("#learn_info").innerText = data.learn_info || "";
+}
+
+function generator() {
     const delta_check = document.getElementById("deltacheck").checked;
-    document.getElementById('run_test_button').style.display = "inline";
     const entire_line = area.value.split("\n");
-    line_to_run=entire_line; //saving a global copy of entire_line
     const lineNo = textarea_data.value.substr(0, textarea_data.selectionStart).split("\n").length;
     const selText = target; // current target
     if (selText.length == 0) {
         return "";
     } // to avoid undefined when no selection and hit generate
-    const lineStart = area.value.lastIndexOf("\n", area.selectionStart) + 1;
     let pre_space="";
     let post_space="";
-    // below cond if target-1 is " " 
+    // below cond if target-1 is " "
     if (entire_line[lineNo-1].charAt(start_target_at-1) === " ")
     {
         pre_space = true;
-    } 
+    }
     else {
         pre_space = false;
     }
-    // below cond if target+1 is " " 
+    // below cond if target+1 is " "
     if (entire_line[lineNo-1].charAt(end_target_at+1) === " ")
     {
         post_space = true;
-    } 
+    }
     else {
         post_space = false;
     }
     var entry = {
         grep:wrapper,
         NonGreedy:isgreedychecked,
-        URLpath:path_name,
+        URLpath: window.XREP_URLPATH || "/", // "/pythonre" gives Python output
         delta_check: delta_check,
         STATIC_STRINGS: sorted_custom_brd,
         pre_char_space: pre_space,
@@ -45,42 +80,10 @@ function generator() {
         TheRHSNumStat: isRHSchecked,
         full_line: entire_line,
         learn_all: islearnchecked,
-        // word_index:word_index,
-        // static_array: custom_brd_list
     }
-    //using fetch function to send data to /entry endpoint
-
-
-    void async function() {
-
-        const response = await fetch(`${window.origin}/entry`, {
-            method: "POST",
-            credentials: "include",
-            body: JSON.stringify(entry),
-            cache: "no-cache",
-            headers: new Headers({
-                "content-type": "application/json"
-            })
-        });
-        const data = await response.json();
-        document.querySelector("#patt1").innerText = data.pattern_1_result;
-        document.querySelector("#patt2").innerText = data.pattern_2_result;
-        document.querySelector("#patt3").innerText = data.pattern_3_result;
-        document.querySelector("#patt4").innerText = data.pattern_4_result;
-        document.querySelector("#patt5").innerText = data.pattern_5_result;
-        document.querySelector("#patt6").innerText = data.pattern_6_result;
-        document.querySelector("#patt7").innerText = data.pattern_7_result;
-        document.querySelector("#patt8").innerText = data.pattern_8_result || "";
-        document.querySelector("#learn_info").innerText = data.learn_info || "";
-        patt1_run_res = data.pattern_1_result;
-        patt2_run_res = data.pattern_2_result;
-        patt3_run_res = data.pattern_3_result;
-        patt4_run_res = data.pattern_4_result;
-        patt5_run_res = data.pattern_5_result;
-        patt6_run_res = data.pattern_6_result;
-        patt7_run_res = data.pattern_7_result;
-        patt8_run_res = data.pattern_8_result;
-        // document.body.appendChild(document.createTextNode(data.sub_with_spec_nums));
-    }();
-
+    latest_request_id = next_request_id++;
+    if (engine_status.innerText === "") {
+        engine_status.innerText = "Generating...";
+    }
+    xrep_worker.postMessage({ id: latest_request_id, req: entry });
 };

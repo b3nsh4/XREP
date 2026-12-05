@@ -1,33 +1,33 @@
-    {% block content %}
+    
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
         
-       <link rel="shortcut icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+       <link rel="shortcut icon" href="static/images/favicon.ico">
       <meta name="viewport" content="width=device-width, initial-scale=1">
 
-     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='bs.min.css') }}">
-<link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='dark-mode.css') }}">
+     <link rel="stylesheet" type="text/css" href="static/bs.min.css">
+<link rel="stylesheet" type="text/css" href="static/dark-mode.css">
   
-  <script src="{{ url_for('static', filename='bs.bundle.min.js') }}"></script>
-  <!-- <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='textbox.css') }}"> -->
+  <script src="static/bs.bundle.min.js"></script>
+  <!-- <link rel="stylesheet" type="text/css" href="static/textbox.css"> -->
 <body>
 <br>
 
   <ul class="nav justify-content-center">
     <li class="nav-item">
-      <a class="nav-link" href="{{ url_for('donate_xrep') }}">Donate</a>
+      <a class="nav-link" href="donate.html">Donate</a>
     </li>
     <li class="nav-item">
-     <a class="nav-link" href="{{ url_for('docs') }}">Docs</a>
+     <a class="nav-link" href="docs.html">Docs</a>
     </li>
         </li>
     <li class="nav-item">
-      <a class="nav-link" href="{{ url_for('api') }}">API</a>
+      <a class="nav-link" href="api.html">API</a>
     </li>
     <li class="nav-item">
-      <a class="btn btn-outline-warning" href="/pythonre">PYTHON <img src="{{ url_for('static', filename='images/py.svg') }}" width="15" height="15" alt=""></a>
+      <a class="btn btn-outline-warning" href="pythonre.html">PYTHON <img src="static/images/py.svg" width="15" height="15" alt=""></a>
         </li>
   </ul>
     <div class="container mt-5 border">
@@ -40,16 +40,35 @@
 <!-- ADD LINE NUMBER CHECK BOX HEREW -->
 
 <center>
-<a class="navbar-brand" href="/">
-<img src="{{ url_for('static', filename='images/posix.svg') }}" width="25" height="25" alt="posix-shell"></a>𝙓𝙍𝙀𝙋 <i>0.1.10-beta</i></center>
+<a class="navbar-brand" href="index.html">
+<img src="static/images/posix.svg" width="25" height="25" alt="posix-shell"></a>𝙓𝙍𝙀𝙋 <i>0.1.10-beta</i></center>
 <br>
-    {% include 'text_box.html' %}
+    <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+        
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+
+     <link rel="stylesheet" type="text/css" href="static/bs.min.css">
+
+  <script src="static/bs.bundle.min.js"></script>
+
+       <textarea class="form-control" 
+        style="resize: none;font-family:monospace;box-shadow: none;"
+        onselect="handle_select()" rows="6" id="area"></textarea>
+
+<script type="text/javascript">
+    let textarea_text = "// YOUR TEXT GOES HERE //\n";
+    document.getElementById("area").placeholder=textarea_text;
+</script>
+ </head></html>
 
  <center>
 <span id="target_text"></span>
 <br>
 <button type="submit" onclick="generator()" id="gen_button" class="btn btn-success btn-sm">Generate</button> 
-<button type="submit" onclick="featdisabledAlert()" id="run_test_button" style="display:none" class="btn btn-success btn-sm">Run Test <i class="text-warning">alpha</i></button>
+<br><small class="text-muted" id="engine_status">Loading the Python engine (first visit: about 6 MB)...</small>
         <br> <br> 
   <p class="text-primary">
     GNU Grep: <input class="form-check-input" onclick="SorG()" type="checkbox" id="grep">&nbsp; &nbsp; &nbsp;&nbsp;
@@ -134,97 +153,10 @@
 
   </div>
 
-<!-- starting test run div -->
-<div id="run_test_live" style="display:none">
-<div class="container mt-3">
-  <div class="card">
-    <div class="card-body">
-     <pre class="card-text" id="200"></pre>
-      <pre class="card-text" id="201"></pre>
-       <pre class="card-text" id="202"></pre>
-        <pre class="card-text" id="203"></pre>
-         <pre class="card-text" id="204"></pre>
-         <pre class="card-text" id="205"></pre>
-         <pre class="card-text" id="206"></pre>
-<center>
-<button type="submit" onclick="hide_run_live()" id="gen_button" class="btn btn-warning btn-sm">Close</button>
-</center>
-    </div>
-  </div>
-</div>
-</div>
-<br>
-<!-- ending test run div -->
 
 </div>
 <br>
-<center><a href="#" id="bug"><button type="button" data-bs-toggle="modal" data-bs-target="#myModal" class="btn btn-secondary btn-sm">One-click Report this wrong result!</button><br></center></a>
-<br>
-<!-- The Modal -->
-<div class="modal" id="myModal">
-  <div class="modal-dialog">
-    <div class="modal-content">
-
-      <!-- Modal Header -->
-      <div class="modal-header">
-        <h4 class="modal-title" id="report_status"></h4>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-
-      <!-- Modal body -->
-      <div class="modal-body">
-        <h6 id="report_notes"></h6>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal fade" id="runtest-warning-modal" role="dialog">
-  <div class="modal-dialog">
-  
-    <!-- Modal content-->
-    <div class="modal-content">
-
-      <div class="modal-body">
-        <h5>This feature is currently disabled. For trying, find version <a href="https://github.com/b3nsh4/XREP/releases/tag/v.1.0.0-beta">b3nsh4/XREP/releases/tag/v.1.0.0-beta</a></h5>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-      </div>
-    </div>
-    
-  </div>
-</div>
-
-<script src="{{ url_for('static', filename='js/main.js') }}"></script>
-<!-- main js file  -->
-<script src="{{ url_for('static', filename='js/generator_fn.js') }}"></script>
-<!-- run sed caller fn -->
-<script src="{{ url_for('static', filename='js/run_sed.js') }}"></script>
-<!-- jq min script -->
-<script src="{{ url_for('static', filename='jq.min.js') }}"></script>
-
-<script type=text/javascript>
-        $(function() {
-          $('a#bug').on('click', function(e) {
-            e.preventDefault()
-            $.getJSON('/bug',
-                function(data) {
-                  document.querySelector("#report_status").innerText = data.status;
-                  document.querySelector("#report_notes").innerText = data.notes;
-              //do nothing
-            });
-            return false;
-          });
-        });
-</script>
-
-<script>
-  function featdisabledAlert() {
-      alert('This feature is currently disabled. For trying, find version https://github.com/b3nsh4/XREP/releases/tag/v.1.0.0-beta'); // Display an alert when the button is clicked
-  }
-</script>
-
+<script src="static/js/main.js"></script>
+<script src="static/js/generator_fn.js"></script>
 
 </html>
-    {% endblock %}

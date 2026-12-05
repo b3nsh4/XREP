@@ -69,12 +69,12 @@ let islearnchecked = false;
 // this one", so the line-number option (one line only) does not apply.
 function LearnChkFn() {
     islearnchecked = document.getElementById("learncheck").checked;
-    const line_box = document.getElementById("LineChecker");
+    const line_box = document.getElementById("LineChecker"); // only on the POSIX page
     if (islearnchecked) {
-        line_box.checked = false;
         islinechecked = false;
+        if (line_box) line_box.checked = false;
     }
-    line_box.disabled = islearnchecked;
+    if (line_box) line_box.disabled = islearnchecked;
     document.getElementById("learn_card").style.display = islearnchecked ? "block" : "none";
 }
 
@@ -190,11 +190,6 @@ function show_brd_options() {
 }
 
 
-function hide_run_live(){
-    document.getElementById('run_test_live').style.display = "none";
-
-}
-
 function copyElementText(id) {
     var text = document.getElementById(id).innerText;
     var elem = document.createElement("textarea");
@@ -205,14 +200,4 @@ function copyElementText(id) {
     document.body.removeChild(elem);
 
 }
-// collectin data for run_test
-let patt1_run_res = "";
-let patt2_run_res = "";
-let patt3_run_res = "";
-let patt4_run_res = "";
-let patt5_run_res = "";
-let patt6_run_res = "";
-let patt7_run_res = "";
-let patt8_run_res = "";
 let sorted_custom_brd=[];
-let line_to_run="";

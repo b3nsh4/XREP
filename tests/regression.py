@@ -1,6 +1,6 @@
 """Regression harness for XREP.
 
-For each case: send the request the browser would send to /entry, then run every
+For each case: build the request the browser builds, pass it to xrep.generate(), then run every
 generated pattern with real GNU sed (POSIX mode) and Python re (Python mode) and
 check whether it pulls out the selected target.
 
@@ -16,7 +16,6 @@ OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else None
 os.chdir(REPO); sys.path.insert(0, REPO)
 import xrep
 
-client = xrep.app.test_client()
 
 PING = "2 packets transmitted, 1 received, 50% packet loss, time 1001ms"
 LS = "-rw-r--r-- 1 ben users 4096 Nov 14 10:22 notes.txt"
@@ -184,8 +183,7 @@ for cid, lines, ln, target, occ, opts, statics in CASES:
     for mode in ("sed", "py"):
         body, line = build(lines, ln, target, occ, opts, statics, mode)
         try:
-            r = client.post("/entry", json=body)
-            pats = r.get_json()
+            pats = xrep.generate(body)
         except Exception as ex:
             pats = None
             crash = f"{type(ex).__name__}: {ex}"
@@ -220,7 +218,7 @@ print("\nbest match on other lines (sed):")
 general_ok = True
 for cid, line, target, others, expected in GENERAL:
     body, _ = build([line], 1, target, 0, {}, [], "sed")
-    pat = client.post("/entry", json=body).get_json()["pattern_7_result"]
+    pat = xrep.generate(body)["pattern_7_result"]
     got, err = run_sed(pat, "\n".join([line] + others))
     ok = got == expected
     general_ok &= ok
@@ -232,7 +230,7 @@ print("\nlearn from all lines (pattern 8, sed and python over the whole text):")
 for cid, lines, ln, target, occ, expected in LEARN:
     for mode in ("sed", "py"):
         body, _ = build(lines, ln, target, occ, {"learn_all": True}, [], mode)
-        out = client.post("/entry", json=body).get_json()
+        out = xrep.generate(body)
         pat, info = out["pattern_8_result"], out["learn_info"]
         text = "\n".join(lines)
         got, err = run_sed(pat, text) if mode == "sed" else run_py(pat, text)
@@ -242,7 +240,7 @@ for cid, lines, ln, target, occ, expected in LEARN:
                             verdict="OK" if ok else "FAIL", got=repr(got)))
 # without the checkbox, pattern 8 stays empty
 body, _ = build([PING], 1, "50%", 0, {}, [], "sed")
-off = client.post("/entry", json=body).get_json()
+off = xrep.generate(body)
 quiet = off["pattern_8_result"] == "" and off["learn_info"] == ""
 print(f"  {'OK  ' if quiet else 'FAIL'} learn-off: pattern 8 empty when the box is unchecked")
 results.append(dict(case="learn-off", mode="sed", n=8, pattern=off["pattern_8_result"],

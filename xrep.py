@@ -1,13 +1,17 @@
-from flask import Flask,render_template,request,jsonify,make_response
-from itertools import groupby
-import json,sys,os,uuid,re
+"""XREP pattern generator.
 
-# append module dir
-sys.path.append('algos')
-sys.path.append('.logs')
-sys.path.append('algos/special_patterns')
-sys.path.append('algos/common_mods')
-sys.path.append('algos/v2')
+generate(req) takes the request dict that static/js/generator_fn.js builds and
+returns a dict with pattern_1_result .. pattern_8_result and learn_info.
+In the browser, static/js/pyworker.js runs this file with Pyodide.
+"""
+from itertools import groupby
+import json,sys,os,re
+
+# append module dirs (relative to this file, so it works in Pyodide and from any cwd)
+HERE = os.path.dirname(os.path.abspath(__file__))
+for d in ('algos', 'algos/special_patterns', 'algos/common_mods', 'algos/v2'):
+   sys.path.append(os.path.join(HERE, d))
+sys.path.append(HERE)
 
 from lazy_match import lazy_pattern
 from lookup import *
@@ -16,7 +20,6 @@ from patt1_core import pat_1_ready
 from patt2_core import pat_2_ready
 from pattern_6_beta import pattern_6_beta
 from simple_cooker import simple_chef,final_cooker
-from reports import init_report
 from static_arrang import static_res
 from improved_len_decision import glolbal_len_decision as gld
 from wrapper import *
@@ -28,14 +31,7 @@ from learn_lines import learn as learn_from_lines
 #modules for static string
 from patt1_static_brd import patt1_static_str
 
-app = Flask(__name__)
-@app.route('/')
-def getstarted():
-   return render_template('posixre.html')
-
-@app.route("/entry", methods=["POST","GET"])
-def stratg():
-   req = request.get_json() #getting text and line from textarea
+def generate(req): # req: the dict that generator_fn.js builds
    global string_selected,pre_spc,post_spc,final_return,grep
    string_selected=req['TEXTSELECTED']
    global full_line,PYTHON_RE,NonGreedyStatus
@@ -113,7 +109,7 @@ def stratg():
    #getting index number of selected word
 
    if string_selected == '':
-      return jsonify("empty string")
+      return "empty string"
    j=len(string_selected)
 
    len_str = len(string_selected)
@@ -678,39 +674,6 @@ def stratg():
    final_return["pattern_8_result"], final_return["learn_info"] = pattern_8()
    return final_return
 
-@app.route('/bug')
-def bug_report():
-   global full_line
-   # global string_selected
-   try:
-      collect_report_vars= [
-      full_line, string_selected, pattern_1_result,
-      pattern_2_result, pattern_3_result, pattern_4_result,
-      pattern_5_result, patt6_result ]
-   except NameError:
-      return {"status":"You have'nt started yet!","notes":"Report NOT sent!"}
-   
-   report_status=init_report(collect_report_vars)
-   return report_status
-
-@app.route('/donate')
-def donate_xrep():
-   return render_template('donate.html')
-
-@app.route('/api')
-def api():
-    return render_template('api.html')
-
-@app.route('/docs')
-def docs():
-    return render_template('docs.html')
-
-@app.route('/pythonre')
-def pyre():
-    global PYTHON_RE
-    PYTHON_RE = True
-    return render_template('pythonre.html')
-
 if __name__ == '__main__':
-   app.run(debug=True)
-
+   # local use without a browser: python3 xrep.py < request.json
+   print(json.dumps(generate(json.load(sys.stdin)), indent=1))
