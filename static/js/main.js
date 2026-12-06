@@ -201,3 +201,33 @@ function copyElementText(id) {
 
 }
 let sorted_custom_brd=[];
+
+// POSIX and Python modes share one page (index.html), so a mode switch does not
+// reload the page and the Python engine in the Web Worker stays alive.
+// The mode is in the URL hash: "#python" or empty / "#posix".
+let python_mode = false;
+
+function set_mode() {
+    const want_python = location.hash === "#python";
+    document.documentElement.classList.toggle("mode-python", want_python);
+    if (want_python === python_mode) {
+        return;
+    }
+    python_mode = want_python;
+    // Each mode has options that the other mode does not show. Reset them,
+    // as a page load did when the modes were two pages.
+    for (const id of ["grep", "LineChecker", "greedyChecker"]) {
+        document.getElementById(id).checked = false;
+    }
+    wrapper = false;
+    islinechecked = false;
+    isgreedychecked = false;
+    LearnChkFn(); // enables LineChecker again if "Learn from all lines" is on
+    // The results on the page are for the other mode.
+    for (const id of ["patt1", "patt2", "patt3", "patt4", "patt5", "patt6", "patt7", "patt8", "learn_info"]) {
+        document.getElementById(id).innerText = "";
+    }
+}
+
+window.addEventListener("hashchange", set_mode);
+python_mode = location.hash === "#python";

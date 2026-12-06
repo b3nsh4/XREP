@@ -9,7 +9,14 @@
 
      <link rel="stylesheet" type="text/css" href="static/bs.min.css">
 <link rel="stylesheet" type="text/css" href="static/dark-mode.css">
-  
+<!-- POSIX and Python modes share this page, so the Python engine starts only one time.
+     The mode is in the URL hash (#python); main.js switches it without a page load. -->
+<style>
+  html.mode-python .posix-only { display: none; }
+  html:not(.mode-python) .python-only { display: none; }
+</style>
+<script>if (location.hash === "#python") document.documentElement.classList.add("mode-python");</script>
+
   <script src="static/bs.bundle.min.js"></script>
   <!-- <link rel="stylesheet" type="text/css" href="static/textbox.css"> -->
 <body>
@@ -27,7 +34,8 @@
       <a class="nav-link" href="api.html">API</a>
     </li>
     <li class="nav-item">
-      <a class="btn btn-outline-warning" href="pythonre.html">PYTHON <img src="static/images/py.svg" width="15" height="15" alt=""></a>
+      <a class="btn btn-outline-warning posix-only" href="#python">PYTHON <img src="static/images/py.svg" width="15" height="15" alt=""></a>
+      <a class="btn btn-outline-success python-only" href="#posix">POSIX <img src="static/images/posix.svg" width="20" height="20" alt=""></a>
         </li>
   </ul>
     <div class="container mt-5 border">
@@ -40,8 +48,10 @@
 <!-- ADD LINE NUMBER CHECK BOX HEREW -->
 
 <center>
-<a class="navbar-brand" href="index.html">
-<img src="static/images/posix.svg" width="25" height="25" alt="posix-shell"></a>𝙓𝙍𝙀𝙋 <i>0.1.10-beta</i></center>
+<a class="navbar-brand posix-only" href="#posix">
+<img src="static/images/posix.svg" width="25" height="25" alt="posix-shell"></a>
+<a class="navbar-brand python-only" href="#python">
+<img src="static/images/py.svg" width="25" height="25" alt="python"></a>𝙓𝙍𝙀𝙋 <i>0.1.10-beta</i></center>
 <br>
     <!DOCTYPE html>
 <html lang="en">
@@ -68,12 +78,17 @@
 <span id="target_text"></span>
 <br>
 <button type="submit" onclick="generator()" id="gen_button" class="btn btn-success btn-sm">Generate</button> 
-<br><small class="text-muted" id="engine_status">Loading the Python engine (first visit: about 6 MB)...</small>
+<br><small class="text-muted" id="engine_status">Starting the Python engine...</small>
         <br> <br> 
   <p class="text-primary">
+    <span class="posix-only">
     GNU Grep: <input class="form-check-input" onclick="SorG()" type="checkbox" id="grep">&nbsp; &nbsp; &nbsp;&nbsp;
-    
-    LineNumber: <input class="form-check-input" autocomplete="off" type="checkbox" id="LineChecker" onchange="LineChkFn()">&nbsp; &nbsp; &nbsp;&nbsp; 
+
+    LineNumber: <input class="form-check-input" autocomplete="off" type="checkbox" id="LineChecker" onchange="LineChkFn()">&nbsp; &nbsp; &nbsp;&nbsp;
+    </span>
+    <span class="python-only">
+    Non-greedy: <input class="form-check-input" type="checkbox" autocomplete="off" id="greedyChecker" onchange="nongreedy()" >&nbsp;&nbsp;&nbsp;&nbsp;
+    </span>
 
     LHS Vary: <input class="form-check-input" type="checkbox" autocomplete="off" id="LHSChecker" onchange="LHSChkFn()" >&nbsp;&nbsp;&nbsp;&nbsp;   
 
@@ -123,7 +138,7 @@
       <pre id="patt2" style="font-size: 15px;"></pre>
     </div>
     <div class="col-sm-4">
-      <h5>PATTERN -3 ⁽ˢˢᵗ⁾ 
+      <h5>PATTERN -3 <span class="posix-only">⁽ˢˢᵗ⁾</span>
      <button onclick="copyElementText('patt3')" style="font-size:10px" class="btn btn-link">copy </button></h5>
       <pre id="patt3" style="font-size: 15px;"></pre>      
     </div>

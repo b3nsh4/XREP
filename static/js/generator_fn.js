@@ -66,7 +66,7 @@ function generator() {
     var entry = {
         grep:wrapper,
         NonGreedy:isgreedychecked,
-        URLpath: window.XREP_URLPATH || "/", // "/pythonre" gives Python output
+        URLpath: python_mode ? "/pythonre" : "/", // "/pythonre" gives Python output (see main.js)
         delta_check: delta_check,
         STATIC_STRINGS: sorted_custom_brd,
         pre_char_space: pre_space,
