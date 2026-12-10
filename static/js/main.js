@@ -231,3 +231,42 @@ function set_mode() {
 
 window.addEventListener("hashchange", set_mode);
 python_mode = location.hash === "#python";
+
+// "Open in XREP" links from docs.html: index.html?text=...&sel=START-END
+// [&opt=lhs|rhs|delta|learn|line|grep|nongreedy|static&brd=START-END]
+// fill the box, select the target, set the option and generate.
+function open_from_link() {
+    const p = new URLSearchParams(location.search);
+    if (!p.has("text")) {
+        return;
+    }
+    const range = (s) => (s || "").split("-").map(Number);
+    const [s0, s1] = range(p.get("sel"));
+    area.value = p.get("text");
+    area.focus();
+    area.setSelectionRange(s0, s1);
+    handle_select();
+    const boxes = { // option: [checkbox id, its handler]
+        lhs: ["LHSChecker", LHSChkFn], rhs: ["RHSChecker", RHSChkFn],
+        delta: ["deltacheck", null], learn: ["learncheck", LearnChkFn],
+        line: ["LineChecker", LineChkFn], grep: ["grep", SorG],
+        nongreedy: ["greedyChecker", nongreedy],
+    };
+    const opt = p.get("opt");
+    if (opt in boxes) {
+        const [id, handler] = boxes[opt];
+        document.getElementById(id).checked = true;
+        if (handler) handler();
+    } else if (opt === "static" && p.has("brd")) {
+        const box = document.getElementById("brdcheck");
+        box.checked = true;
+        show_brd_options();
+        const [b0, b1] = range(p.get("brd"));
+        area.setSelectionRange(b0, b1);
+        add_custombrd();
+        area.setSelectionRange(s0, s1); // show the target selected again
+    }
+    generator();
+}
+// generator() is in generator_fn.js, which loads after this file
+window.addEventListener("DOMContentLoaded", open_from_link);

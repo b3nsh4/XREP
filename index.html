@@ -24,14 +24,11 @@
 
   <ul class="nav justify-content-center">
     <li class="nav-item">
-      <a class="nav-link" href="donate.html">Donate</a>
-    </li>
-    <li class="nav-item">
      <a class="nav-link" href="docs.html">Docs</a>
     </li>
         </li>
     <li class="nav-item">
-      <a class="nav-link" href="api.html">API</a>
+      <a class="nav-link" aria-disabled="true">API</a>
     </li>
     <li class="nav-item">
       <a class="btn btn-outline-warning posix-only" href="#python">PYTHON <img src="static/images/py.svg" width="15" height="15" alt=""></a>
@@ -66,7 +63,7 @@
 
        <textarea class="form-control" 
         style="resize: none;font-family:monospace;box-shadow: none;"
-        onselect="handle_select()" rows="6" id="area"></textarea>
+        onselect="handle_select()" rows="6" id="area" spellcheck="false"></textarea>
 
 <script type="text/javascript">
     let textarea_text = "// YOUR TEXT GOES HERE //\n";

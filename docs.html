@@ -1,64 +1,278 @@
-    <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-        
-       <link rel="shortcut icon" href="static/images/favicon.ico">
-      <meta name="viewport" content="width=device-width, initial-scale=1">
-
-     <link rel="stylesheet" type="text/css" href="static/bs.min.css">
-
-  <script src="static/bs.bundle.min.js"></script>
-
-<br>
-
-  <ul class="nav justify-content-center">
-    <li class="nav-item">
-      <a class="nav-link" href="donate.html">Donate</a>
-    </li>
-    <li class="nav-item">
-     <a class="nav-link" href="docs.html">Docs</a>
-    </li>
-        </li>
-    <li class="nav-item">
-      <a class="nav-link" href="api.html">API</a>
-    </li>
-    <li class="nav-item">
-      <a class="btn btn-outline-warning" href="index.html#python">PYTHON <img src="static/images/py.svg" width="15" height="15" alt=""></a>
-        </li>
-        <pre> </pre>
-            <li class="nav-item">
-      <a class="btn btn-outline-success" href="index.html">POSIX <img src="static/images/posix.svg" width="15" height="15" alt=""></a>
-    </li>
-  </ul>
-
-</head>
-</html>
-
-    
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>XREP DOCS</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XREP docs: how to use the regex generator</title>
+<meta name="description" content="How to use XREP: select a value in your text and get a sed, grep or Python regex for it. Live examples for every option.">
+<link rel="shortcut icon" href="static/images/favicon.ico">
+<link rel="stylesheet" type="text/css" href="static/bs.min.css">
+<link rel="stylesheet" type="text/css" href="static/docs/docs.css">
+</head>
+<body class="docs">
+<br>
+<ul class="nav justify-content-center">
+  <li class="nav-item"><a class="nav-link" href="docs.html">Docs</a></li>
+  <li class="nav-item"><a class="nav-link" aria-disabled="true">API</a></li>
+  <li class="nav-item"><a class="btn btn-outline-warning" href="index.html#python">PYTHON <img src="static/images/py.svg" width="15" height="15" alt=""></a></li>
+  <li class="nav-item">&nbsp;<a class="btn btn-outline-success" href="index.html">POSIX <img src="static/images/posix.svg" width="15" height="15" alt=""></a></li>
+</ul>
 
-<body>
+<main>
+<h1>XREP docs</h1>
+<p class="lead">Select the text you want. Get a regex that pulls it out.</p>
 
-<div class="container p-5 my-5 border">
-<center>  <b class="text-warning">INCOMPLETE !!</b></center><br>
- <u class="bg-light">What is XREP</u>
-<br><p style="font-family:monospace;">
-XREP is not for replacing your regex skills. Infact the purpose is so narrow. It CANNOT do most things. But very specific things with it's own limitations. XREP can help you to generate patterns for given string. It can generate POSIX-ERE patterns and Python patterns. With the ease of selecting the desired text.</p>
+<p>XREP makes a regular expression from an example. Paste some text, for example a log or the output of a command. Select the part you want with the mouse. XREP gives you a <code>sed</code>, <code>grep</code> or Python command that extracts that part, also from other lines like it.</p>
 
+<p>XREP runs in your browser. Your text does not leave your computer.</p>
 
- <u class="bg-light">How XREP works</u>
-<br><p style="font-family:monospace;">
-XREP does not use any libs for generating patterns. Infact it uses built-in lib like `itertools` for solving some problems. It uses `python re`while using Run-Test feature to run those patterns under the hood. But it does not help in anyways to generate the patterns. XREP is written in Python and Js. Making use of efficient conditioning, it takes any text and generate patterns using that. Later, we dive into a term (concept) we use through out called 'boundaries' to achieve better results. Overall, if you know how to regex, you can say some program to generate the same on given situations. But, XREP is very limited and for very specific things. Because, regex can get complex. We will see how XREP works behind in detail in next section.
-</p>
- <u class="bg-light">Video demo</u>
-<div class="embed-responsive embed-responsive-16by9">
-  <iframe class="embed-responsive-item" src="https://www.youtube.com/embed/3o9VmPP9N7o" allowfullscreen></iframe>
+<figure>
+  <video src="static/docs/img/demo.webm" poster="static/docs/img/step-results.png" autoplay muted loop playsinline></video>
+  <figcaption>Paste, select, generate.</figcaption>
+</figure>
+
+<p>Every example on this page is live. Switch the option on and off, click the result cards, and see what each command prints for each line. The outputs come from real GNU <code>sed</code> and <code>grep</code>, not from a guess. Click <b>Open in XREP</b> on an example to try it in the tool.</p>
+
+<nav class="toc" aria-label="Contents">
+<ol>
+  <li><a href="#quick-start">Quick start</a></li>
+  <li><a href="#results">Read the results</a></li>
+  <li><a href="#which-option">Which option do I need?</a></li>
+  <li><a href="#lhs">LHS vary</a></li>
+  <li><a href="#rhs">RHS vary</a></li>
+  <li><a href="#static">Static boundaries</a></li>
+  <li><a href="#delta">Δ-Target</a></li>
+  <li><a href="#learn">Learn from all lines</a></li>
+  <li><a href="#line">LineNumber</a></li>
+  <li><a href="#grep">GNU Grep</a></li>
+  <li><a href="#python">Python mode and Non-greedy</a></li>
+  <li><a href="#mask">Hide values in a log</a></li>
+  <li><a href="#limits">Limits and problems</a></li>
+  <li><a href="#more">How XREP works</a></li>
+</ol>
+</nav>
+
+<h2 id="quick-start">Quick start</h2>
+
+<ol class="steps">
+  <li>Paste your text into the box.</li>
+  <li>Select the value you want with the mouse. XREP shows your selection under the box.</li>
+  <li>Click <b>Generate</b>.</li>
+  <li>Copy a result. Try the <b>Best match</b> card first.</li>
+  <li>Run the command on your text, for example <code>journalctl -u sshd | sed -E -n '...'</code>.</li>
+</ol>
+
+<figure>
+  <img src="static/docs/img/step-select.png" alt="XREP with a log line in the box and the IP address selected" loading="lazy">
+  <figcaption>Select the value. Here it is the IP address <code>10.0.0.5</code>.</figcaption>
+</figure>
+
+<figure>
+  <img src="static/docs/img/step-results.png" alt="XREP result cards after Generate" loading="lazy">
+  <figcaption>After Generate, each card has a command. Click <b>copy</b> next to a card.</figcaption>
+</figure>
+
+<p>Here is the same example, live. The selection is on line 1, but the commands also work on line 2, where the IP address is longer.</p>
+
+<div class="xw" data-example="quickstart">
+  <p data-state="off">Three cards, three ways to find the same value. All of them print the IP address from both lines. The next part explains how the cards are different.</p>
 </div>
+
+<h2 id="results">Read the results</h2>
+
+<p>XREP does not give you one answer. It gives you several patterns, from strict to loose, because one line cannot tell XREP what changes on the other lines. Start with <b>Best match</b>. If a card prints nothing on some of your lines, try a looser card or use an <a href="#which-option">option</a>.</p>
+
+<dl class="cards">
+  <dt>Learned from all lines</dt>
+  <dd>Shows only when <a href="#learn">Learn from all lines</a> is on. The pattern fits every line of the same kind in the box.</dd>
+  <dt>Best match</dt>
+  <dd>The pattern with the least context and the most general shape that still finds your selection. Try this card first.</dd>
+  <dt>Pattern 1</dt>
+  <dd>Strict. It uses the words on both sides of the value, and also the first and last word of the line.</dd>
+  <dt>Pattern 2</dt>
+  <dd>Finds the value by position: it skips a number of words from the start of the line. Good for column output, like <code>df</code> or <code>ls -l</code>.</dd>
+  <dt>Pattern 3</dt>
+  <dd>Replaces the value with <code>XXX</code> and prints every line. Use it to see what a pattern hits, or to <a href="#mask">hide values</a>.</dd>
+  <dt>Pattern 4</dt>
+  <dd>Uses the nearest word before the value, and the exact length of the value.</dd>
+  <dt>Pattern 5</dt>
+  <dd>Skips a number of characters from the start of the line. Good for output with fixed-width columns.</dd>
+  <dt>Pattern 6</dt>
+  <dd>Loose. It takes anything between the word before and the word after the value.</dd>
+</dl>
+
+<h2 id="which-option">Which option do I need?</h2>
+
+<p>The options tell XREP what can change on your other lines. Find your problem in the left column.</p>
+
+<table class="pick">
+  <thead><tr><th>What you see</th><th>Use</th></tr></thead>
+  <tbody>
+    <tr><td>The word before the value is different on other lines.</td><td><a href="#lhs">LHS vary</a></td></tr>
+    <tr><td>The word after the value is different on other lines.</td><td><a href="#rhs">RHS vary</a></td></tr>
+    <tr><td>A word is always there, but it is not next to the value.</td><td><a href="#static">Static boundaries</a></td></tr>
+    <tr><td>The value has a different form on other lines, for example <code>10.0.0.5</code> and <code>192.168.1.20</code>.</td><td><a href="#delta">Δ-Target</a></td></tr>
+    <tr><td>The box has many lines of the same kind, and you want the value from all of them.</td><td><a href="#learn">Learn from all lines</a></td></tr>
+    <tr><td>Many lines match, but you want the value from one line only.</td><td><a href="#line">LineNumber</a></td></tr>
+    <tr><td>You want a <code>grep</code> command, not <code>sed</code>.</td><td><a href="#grep">GNU Grep</a></td></tr>
+    <tr><td>You write Python.</td><td><a href="#python">Python mode</a></td></tr>
+    <tr><td>In Python, a word appears two times and you get the wrong value.</td><td><a href="#nongreedy">Non-greedy</a></td></tr>
+  </tbody>
+</table>
+
+<figure>
+  <img src="static/docs/img/options.png" alt="The row of option checkboxes in XREP" loading="lazy">
+  <figcaption>The options are under the Generate button. Change an option, then click Generate again.</figcaption>
+</figure>
+
+<h2 id="lhs">LHS vary</h2>
+
+<p>LHS means left-hand side: all the text before your selection. Turn on <b>LHS vary</b> when the text before the value changes from line to line. XREP then does not build the pattern on the left side. It uses the right side.</p>
+
+<div class="xw" data-example="lhs" data-opt="lhs">
+  <p data-state="off">Line 3 says <code>for invalid user test</code>, so the word after <code>for</code> is not the user name. Best match uses <code>for</code> and prints <code>invalid</code> on line 3. That is the wrong value.</p>
+  <p data-state="on">With LHS vary, XREP does not use <code>for</code>. It uses <code>from</code>, on the right side, and all three lines print the user name. Click the other cards: they also print <code>test</code> on line 3 now.</p>
 </div>
+
+<h2 id="rhs">RHS vary</h2>
+
+<p>RHS means right-hand side: all the text after your selection. Turn on <b>RHS vary</b> when the text after the value changes from line to line. XREP then stops the value at the next space and does not need the words after it.</p>
+
+<div class="xw" data-example="rhs" data-opt="rhs">
+  <p data-state="off">The word after the disk name changes: <code>is</code>, <code>now</code>, <code>at</code>. Pattern 6 needs <code>is</code> after the name, so lines 2 and 3 print nothing.</p>
+  <p data-state="on">With RHS vary, Pattern 6 takes everything up to the next space. All three lines work, also <code>nvme0n1</code>, which has a different form. The other cards still copy the form of <code>sda1</code>, so they miss line 3. You can fix that with <a href="#delta">Δ-Target</a>.</p>
+</div>
+
+<p class="note">You can use LHS vary and RHS vary together.</p>
+
+<h2 id="static">Static boundaries</h2>
+
+<p>A static boundary is a word that you choose as the anchor. Use it when you know a word that is always on your lines, but XREP picks a different word. You can add up to four.</p>
+
+<ol class="steps">
+  <li>Select the value first.</li>
+  <li>Turn on <b>StaticBrd</b>.</li>
+  <li>Select the word that is always there, and click <b>Add</b>. The word shows as a badge.</li>
+  <li>Click <b>Generate</b>.</li>
+</ol>
+
+<figure>
+  <img src="static/docs/img/static.png" alt="StaticBrd on, with user= added as a static boundary" loading="lazy">
+  <figcaption><code>user=</code> added as a static boundary. <b>Clear</b> removes all of them.</figcaption>
+</figure>
+
+<div class="xw" data-example="static" data-opt="static" data-brd="user=">
+  <p data-state="off">Pattern 1 uses the words around the value: <code>user=</code> before it and <code>action=</code> after it, and also <code>ts=</code> and <code>status=</code>. Line 3 has no <code>action=</code>, so it prints nothing.</p>
+  <p data-state="on">You told XREP that <code>user=</code> is always there. Pattern 1 now uses only that word, and all three lines work.</p>
+</div>
+
+<p class="note">The static boundary cannot include the value itself. When StaticBrd is on, LHS vary and RHS vary are off, because you chose the anchors yourself.</p>
+
+<h2 id="delta">Δ-Target</h2>
+
+<p>Turn on <b>Δ-Target</b> (delta target) when the value itself can look different on other lines: more digits, a longer name, a different form. Some cards copy the exact form of your selection. With Δ-Target, they take anything up to the next space.</p>
+
+<div class="xw" data-example="delta" data-opt="delta">
+  <p data-state="off">Pattern 4 copies the exact form of <code>10.0.0.5</code>: two digits, a dot, then one digit at a time. <code>192.168.1.20</code> has a different form, so line 2 prints nothing.</p>
+  <p data-state="on">With Δ-Target, Pattern 4 takes anything after <code>from</code> up to the next space. Both lines work.</p>
+</div>
+
+<h2 id="learn">Learn from all lines</h2>
+
+<p>Usually XREP looks only at the line that has your selection. Turn on <b>Learn from all lines</b> when the box has many lines of the same kind, like a log file, and you want the value from all of them. XREP then compares all the lines and adds the <b>Learned from all lines</b> card.</p>
+
+<div class="xw" data-example="learn" data-opt="learn">
+  <p data-state="off">You want the response size: <code>5123</code>. Best match looks only at line 1, where the size is a number. On line 3 the size is <code>-</code>, so Best match takes the number before it: <code>304</code>, the status code. That is the wrong value.</p>
+  <p data-state="on">With Learn from all lines, XREP sees that the size can be a number or <code>-</code>. The Learned card prints the right value on every line, also <code>-</code> on line 3.</p>
+</div>
+
+<p>Lines of a different kind do not stop it. XREP skips them and tells you which lines it skipped.</p>
+
+<div class="xw" data-example="learnskip" data-opt="learn">
+  <p data-state="off">Best match uses the word after <code>for</code>. That fails on line 2 (<code>invalid</code>) and on line 3, a CRON line (<code>user</code>).</p>
+  <p data-state="on">The Learned card prints the full user on line 2, <code>invalid user test</code>, and skips line 3 because it is a different kind of line. XREP says which line it skipped.</p>
+</div>
+
+<p class="note">When Learn from all lines is on, LineNumber is off, because the two options do opposite things.</p>
+
+<h2 id="line">LineNumber</h2>
+
+<p>Turn on <b>LineNumber</b> when many lines match, but you want the value from one line only. XREP adds the line number to the <code>sed</code> command, so <code>sed</code> uses only that line. This is good for command output that always has the same lines in the same order. LineNumber is in POSIX mode only.</p>
+
+<div class="xw" data-example="line" data-opt="line">
+  <p data-state="off">This is the output of <code>amixer get Master</code>. Lines 6 and 7 have the same form, so the command prints <code>65%</code> two times.</p>
+  <p data-state="on">With LineNumber, the command starts with <code>6s/</code>: it runs only on line 6 and prints the value one time. That is what you want in a status bar.</p>
+</div>
+
+<h2 id="grep">GNU Grep</h2>
+
+<p>Turn on <b>GNU Grep</b> to get <code>grep -E -o</code> commands, not <code>sed</code>. <code>grep -o</code> prints only the part of the line that matches. It is in POSIX mode only.</p>
+
+<div class="xw" data-example="grep" data-opt="grep">
+  <p data-state="off">The cards give <code>sed</code> commands.</p>
+  <p data-state="on">The cards give <code>grep</code> commands. <code>grep</code> has no way to keep only a part of the match, so it prints everything that matches. A card that uses a word next to the value prints that word too: Pattern 4 prints <code>from 10.0.0.5</code>. For <code>grep</code>, use Best match or Pattern 1. Patterns 3 and 6 stay <code>sed</code> commands.</p>
+</div>
+
+<h2 id="python">Python mode and Non-greedy</h2>
+
+<p>Click <b>PYTHON</b> at the top of XREP to get Python code. The commands use <code>re.findall</code> on <code>TXT</code>, the text you want to search. The options are the same, but LineNumber and GNU Grep are not there.</p>
+
+<div class="xw" data-example="python" data-opt="python">
+  <p data-state="off">POSIX mode gives <code>sed</code> commands.</p>
+  <p data-state="on">Python mode gives <code>re.findall</code> code. Set <code>TXT</code> to your text, for example <code>TXT = open("auth.log").read()</code>.</p>
+</div>
+
+<p>Some cards have more than one group. Then <code>re.findall</code> gives a list of tuples, and the first item of each tuple is your value. Best match gives plain strings.</p>
+
+<h3 id="nongreedy">Non-greedy</h3>
+
+<p>In a regex, <code>.*</code> takes as much text as it can. So if the word before your value appears two times in a line, <code>.*from</code> goes to the last <code>from</code>, and you get the wrong value. Turn on <b>Non-greedy</b> to make it stop at the first one. Non-greedy is in Python mode only, because <code>sed</code> and <code>grep</code> do not have it.</p>
+
+<div class="xw" data-example="nongreedy" data-opt="nongreedy">
+  <p data-state="off">The line has <code>from</code> two times. Pattern 4 goes to the last <code>from</code> and gives <code>10.0.0.9</code>. You selected <code>10.0.0.5</code>.</p>
+  <p data-state="on">With Non-greedy, <code>.*?</code> stops at the first <code>from</code>, and Pattern 4 gives <code>10.0.0.5</code>. The second item in the tuple is an inner group. Ignore it.</p>
+</div>
+
+<h2 id="mask">Hide values in a log</h2>
+
+<p>Pattern 3 does not extract. It prints every line and replaces the value with <code>XXX</code> where the pattern matches. Use it for two things. First, to see which lines a pattern hits before you trust it. Second, to hide user names or addresses before you share a log.</p>
+
+<div class="xw" data-example="mask">
+  <p data-state="off">Lines 1 and 3 have <code>XXX</code> in place of the user. Line 2 is a different kind of line, so it stays as it is. Pattern 3 also changes the spaces around the anchor words.</p>
+</div>
+
+<h2 id="limits">Limits and problems</h2>
+
+<h3>The cards are empty or say non_useful_pattern</h3>
+<p>XREP does not generate a pattern for a selection longer than 50 characters. Select a shorter value. A card can also be empty when it does not fit the options, for example the Learned card when Learn from all lines is off.</p>
+
+<h3>The command works on one line but not on the others</h3>
+<p>Your other lines are different from the line you selected. Look at the <a href="#which-option">options table</a>. If the box has many lines of the same kind, try <a href="#learn">Learn from all lines</a>.</p>
+
+<h3>The command gives the wrong value</h3>
+<p>Run it with Pattern 3 to see what it hits. If an anchor word appears two times in the line, use <a href="#static">a static boundary</a> that appears one time, or <a href="#nongreedy">Non-greedy</a> in Python.</p>
+
+<h3>A quote in my text breaks the command</h3>
+<p>The <code>sed</code> command is in single quotes. If your text has a single quote (<code>'</code>), the command breaks. XREP does not fix this yet. Select a value without a quote nearby, or change the quote by hand.</p>
+
+<h3>It does not work on macOS</h3>
+<p>XREP makes commands for GNU <code>sed</code> and <code>grep</code>, the versions on most Linux systems. They use <code>\s</code> and <code>\w</code>, which other versions may not support. On macOS, install GNU sed (for example <code>gsed</code> from Homebrew) or use Python mode.</p>
+
+<h3>"Starting the Python engine..." stays on the page</h3>
+<p>The first time you open XREP, your browser downloads the Python engine, a few megabytes. After that, the browser keeps it, and XREP starts quickly. If the message stays, check your connection and reload the page.</p>
+
+<h2 id="more">How XREP works</h2>
+
+<!-- Placeholder links: both posts are drafts. They work after the posts go live. -->
+<p>To know what happens inside XREP, read the two articles about it:</p>
+<ul>
+  <li><a href="https://b3nsh4.com/blog/2026/build-your-own-regex-generator/">Build your own regex generator, part 1</a>: regex syntax, capture groups and the target model.</li>
+  <li><a href="https://b3nsh4.com/blog/2026/build-your-own-regex-generator-part-2/">Build your own regex generator, part 2</a>: the algorithms behind each card.</li>
+</ul>
+<p>The code is on <a href="https://github.com/b3nsh4/XREP">GitHub</a>.</p>
+</main>
+
+<script src="static/docs/examples.js"></script>
+<script src="static/docs/docs.js"></script>
 </body>
 </html>
-    
