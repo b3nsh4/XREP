@@ -1,6 +1,6 @@
 // Live examples for docs.html. The data comes from static/docs/examples.js,
-// which Docs/guide/build_examples.py makes from the real XREP engine and real
-// GNU sed and grep. Each <div class="xw" data-example="ID"> becomes a widget:
+// which xrep-tools/docs/build_examples.py (outside this repo) makes from the
+// real XREP engine and real GNU sed and grep. Each <div class="xw" data-example="ID"> becomes a widget:
 // the text with the selection marked, an option switch, the result cards and
 // what each command prints. A <p data-state="off|on"> inside the div is the
 // caption for that state.

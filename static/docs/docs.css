@@ -83,14 +83,16 @@ body.docs {
     border-radius: 8px; padding: 12px 18px; margin: 24px 0;
 }
 .docs .toc ol { margin: 0; padding-left: 20px; }
-.docs table.pick { width: 100%; border-collapse: collapse; margin: 12px 0; }
-.docs table.pick th, .docs table.pick td {
+/* Tables, numbered lists and definition lists come from Markdown (Docs/guide.md),
+   which cannot set a class, so these rules use the element names. */
+.docs main > table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+.docs main > table th, .docs main > table td {
     border-bottom: 1px solid var(--line); padding: 8px 10px; vertical-align: top;
 }
-.docs table.pick th { text-align: left; color: var(--muted); font-weight: 600; }
-.docs ol.steps li { margin-bottom: 6px; }
-.docs dl.cards dt { font-weight: 650; margin-top: 10px; }
-.docs dl.cards dd { margin-left: 0; }
+.docs main > table th { text-align: left; color: var(--muted); font-weight: 600; }
+.docs main > ol li { margin-bottom: 6px; }
+.docs main > dl dt { font-weight: 650; margin-top: 10px; }
+.docs main > dl dd { margin-left: 0; }
 
 /* live example widget */
 .xw {
