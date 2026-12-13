@@ -140,6 +140,10 @@
 </figure>
 <h2 id="lhs">LHS vary</h2>
 <p>LHS means left-hand side: all the text before your selection. Turn on <strong>LHS vary</strong> when the text before the value changes from line to line. XREP then does not build the pattern on the left side. It uses the right side.</p>
+<figure>
+  <video src="static/docs/img/lhs-vary.mp4" aria-label="XREP screencast: select root, click Generate, Best match uses for and fails on line 3; turn on LHS vary, click Generate again, Best match uses from" autoplay muted loop playsinline></video>
+  <figcaption>Best match uses <code>for</code> and gives <code>invalid</code> on line 3. With <strong>LHS vary</strong> on, it uses <code>from</code> and gives the user name on every line.</figcaption>
+</figure>
 <div class="xw" data-example="lhs" data-opt="lhs">
   <p data-state="off">Line 3 says <code>for invalid user test</code>, so the word after <code>for</code> is not the user name. Best match uses <code>for</code> and prints <code>invalid</code> on line 3. That is the wrong value.</p>
   <p data-state="on">With LHS vary, XREP does not use <code>for</code>. It uses <code>from</code>, on the right side, and all three lines print the user name. Click the other cards: they also print <code>test</code> on line 3 now.</p>

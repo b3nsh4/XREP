@@ -121,6 +121,12 @@ caption: The options are under the Generate button. Change an option, then click
 
 LHS means left-hand side: all the text before your selection. Turn on **LHS vary** when the text before the value changes from line to line. XREP then does not build the pattern on the left side. It uses the right side.
 
+::: figure
+src: static/docs/img/lhs-vary.mp4
+alt: XREP screencast: select root, click Generate, Best match uses for and fails on line 3; turn on LHS vary, click Generate again, Best match uses from
+caption: Best match uses `for` and gives `invalid` on line 3. With **LHS vary** on, it uses `from` and gives the user name on every line.
+:::
+
 ::: example lhs
 opt: lhs
 off: Line 3 says `for invalid user test`, so the word after `for` is not the user name. Best match uses `for` and prints `invalid` on line 3. That is the wrong value.
